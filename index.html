@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>גרין דיי · מעקב</title>
+<style>
+:root{--bg:#f5f6f0;--surface:#fff;--ink:#1d261e;--ink-soft:#57654f;--ink-faint:#8a9384;--accent:#3e6b4a;--accent-deep:#274436;--accent-soft:#dfe9dd;--warn:#a86526;--warn-soft:#f1e2cb;--danger:#a83e3e;--line:rgba(29,38,30,.13)}
+@media(prefers-color-scheme:dark){:root{--bg:#10140e;--surface:#171c15;--ink:#ebeee5;--ink-soft:#a3af9c;--ink-faint:#6b7566;--accent:#74a980;--accent-deep:#a3cbac;--accent-soft:#223328;--warn:#dda05a;--warn-soft:#3a2c17;--danger:#d98080;--line:rgba(235,238,229,.14)}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI","Arial Hebrew",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:0 0 4rem}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:1rem 1rem .8rem;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.06em;color:var(--accent)}
+h1{font-size:1.25rem;font-weight:800;margin:.15rem 0 .6rem}
+.bar-track{height:8px;border-radius:99px;background:var(--accent-soft);overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:var(--accent);transition:width .3s}
+.prog{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.35rem;font-size:.82rem;color:var(--ink-soft)}
+.prog b{color:var(--accent-deep);font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:.4rem;margin-top:.8rem}
+.tab{flex:1;min-height:40px;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);border-radius:9px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+main{padding:1rem;display:flex;flex-direction:column;gap:1.1rem}
+.cat h2{font-size:.95rem;margin:0 0 .5rem;display:flex;justify-content:space-between}
+.cat h2 small{color:var(--ink-faint);font-variant-numeric:tabular-nums}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.row{padding:.75rem .85rem;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row.done .title{color:var(--ink-faint);text-decoration:line-through}
+.title{font-size:.92rem;line-height:1.4}
+.note{font-size:.78rem;font-style:italic;color:var(--ink-soft);margin-top:.15rem;white-space:pre-wrap}
+.meta{font-size:.72rem;color:var(--ink-faint);margin-top:.3rem}
+.ctrl{display:flex;gap:.4rem;margin-top:.5rem;flex-wrap:wrap;align-items:center}
+select,input[type=text],input[type=date],input[type=password],textarea{font:inherit;font-size:.85rem;padding:.45rem .55rem;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+textarea{width:100%;min-height:3.6em;resize:vertical}
+button{font:inherit;font-size:.8rem;font-weight:600;min-height:36px;padding:.35rem .7rem;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent-deep)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger{color:var(--danger);border-color:var(--danger)}
+.addrow{width:100%;min-height:42px;border:1px dashed var(--line);border-radius:12px;background:none;margin-top:.5rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.85rem}
+.jr{border-bottom:1px solid var(--line);padding:.7rem 0}
+.jr:last-child{border-bottom:none}
+.jr h3{margin:0;font-size:.9rem}
+.jr h4{margin:.5rem 0 .15rem;font-size:.78rem;color:var(--ink-soft)}
+.jr p{margin:0;font-size:.85rem;white-space:pre-wrap}
+.ev{padding:.55rem .85rem;border-bottom:1px solid var(--line);font-size:.82rem}
+.ev:last-child{border-bottom:none}
+.ev .when{font-size:.72rem;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:.1rem .5rem;border-radius:99px;font-size:.72rem;font-weight:700}
+.pill.s-בוצע{background:var(--accent-soft);color:var(--accent-deep)}
+.pill.s-לביצוע{background:#f6dede;color:var(--danger)}
+.pill.s-בתהליך{background:var(--warn-soft);color:var(--warn)}
+.pill.s-לבדוק{background:var(--warn-soft);color:var(--warn)}
+.pill.s-בהמתנה{background:var(--line);color:var(--ink-soft)}
+.login{max-width:340px;margin:18vh auto 0;padding:1.2rem;display:flex;flex-direction:column;gap:.7rem}
+.login h1{text-align:center}
+.hidden{display:none!important}
+.toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--accent-deep);color:var(--bg);font-size:.8rem;font-weight:600;padding:.5rem 1rem;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:88%;text-align:center}
+.toast.show{opacity:1}
+.err{color:var(--danger);font-size:.8rem;text-align:center;min-height:1.2em}
+</style>
+</head>
+<body>
+<div id="login" class="login card">
+  <h1>גרין דיי · מעקב</h1>
+  <label>סיסמה משותפת<br><input type="password" id="pw" style="width:100%"></label>
+  <label>מי אתה?<br>
+    <select id="who" style="width:100%">
+      <option>יוסי</option>
+      <option>בעל המסעדה</option>
+    </select>
+  </label>
+  <button class="primary" id="enter">כניסה</button>
+  <div class="err" id="loginerr"></div>
+</div>
+
+<div id="app" class="wrap hidden">
+  <div class="top">
+    <div class="eyebrow">גרין דיי · תפעול ושדרוג</div>
+    <h1>מעקב משימות ויומן</h1>
+    <div class="prog"><span>בוצעו</span><b id="prognum">–</b></div>
+    <div class="bar-track"><div class="bar-fill" id="progbar" style="width:0%"></div></div>
+    <div class="tabs">
+      <button class="tab on" data-tab="tasks">משימות</button>
+      <button class="tab" data-tab="journal">יומן</button>
+      <button class="tab" data-tab="history">היסטוריה</button>
+    </div>
+  </div>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var API='https://ugevcdpfksvzujsxoauz.supabase.co/functions/v1/tracker';
+var KEY=null, WHO='', DATA=null, TAB='tasks';
+var CATS=["נראות ואווירה","תפעול וסדר","צוות ותקשורת","מיתוג ושיווק","תפריט ומשלוחים","אחר"];
+var STATUSES=["לביצוע","בתהליך","בוצע","לבדוק","בהמתנה"];
+var editingNotes={}, addingCat=null, editingJournal=null, addingJournal=false;
+
+function $(id){return document.getElementById(id)}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},2200)}
+
+function api(payload){
+  payload.key=KEY; payload.who=WHO;
+  return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    .then(function(r){if(r.status===401)throw new Error('auth');if(!r.ok)throw new Error('server');return r.json()});
+}
+
+function load(){
+  return api({action:'list'}).then(function(d){DATA=d;render()});
+}
+
+$('enter').addEventListener('click',function(){
+  var pw=$('pw').value.trim();
+  if(!pw)return;
+  KEY=pw; WHO=$('who').value;
+  $('loginerr').textContent='';
+  api({action:'list'}).then(function(d){
+    DATA=d;
+    try{localStorage.setItem('gd-key',pw);localStorage.setItem('gd-who',WHO)}catch(e){}
+    $('login').classList.add('hidden');$('app').classList.remove('hidden');
+    render();
+  }).catch(function(e){
+    KEY=null;
+    $('loginerr').textContent = e.message==='auth' ? 'סיסמה שגויה' : 'שגיאת שרת, נסו שוב';
+  });
+});
+$('pw').addEventListener('keydown',function(e){if(e.key==='Enter')$('enter').click()});
+
+document.querySelectorAll('.tab').forEach(function(b){
+  b.addEventListener('click',function(){
+    TAB=b.dataset.tab;
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x===b)});
+    render();
+  });
+});
+
+function fmtTs(ts){
+  var d=new Date(ts);
+  return d.toLocaleDateString('he-IL')+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+}
+
+function render(){
+  if(!DATA)return;
+  var done=DATA.tasks.filter(function(t){return t.status==='בוצע'}).length;
+  $('prognum').textContent=done+' מתוך '+DATA.tasks.length;
+  $('progbar').style.width=(DATA.tasks.length?done/DATA.tasks.length*100:0)+'%';
+  var m=$('main');m.innerHTML='';
+  if(TAB==='tasks')renderTasks(m);
+  else if(TAB==='journal')renderJournal(m);
+  else renderHistory(m);
+}
+
+function renderTasks(m){
+  CATS.forEach(function(cat){
+    var tasks=DATA.tasks.filter(function(t){return t.category===cat});
+    if(!tasks.length&&cat==='אחר'&&addingCat!==cat)return;
+    var sec=el('section','cat');
+    var h=el('h2',null,cat);
+    h.appendChild(el('small',null,tasks.filter(function(t){return t.status==='בוצע'}).length+' / '+tasks.length));
+    sec.appendChild(h);
+    var list=el('div','list');
+    tasks.forEach(function(t,i){
+      var row=el('div','row'+(t.status==='בוצע'?' done':''));
+      row.appendChild(el('div','title',t.title));
+      if(editingNotes[t.id]!==undefined){
+        var ta=el('textarea');ta.value=editingNotes[t.id];
+        ta.addEventListener('input',function(){editingNotes[t.id]=ta.value});
+        var save=el('button','primary','שמירת הערה');
+        save.addEventListener('click',function(){
+          api({action:'task_update',id:t.id,fields:{notes:ta.value}}).then(function(){delete editingNotes[t.id];toast('ההערה נשמרה');load()}).catch(errT);
+        });
+        var cancel=el('button',null,'ביטול');
+        cancel.addEventListener('click',function(){delete editingNotes[t.id];render()});
+        var wrap=el('div','ctrl');wrap.appendChild(save);wrap.appendChild(cancel);
+        row.appendChild(ta);row.appendChild(wrap);
+      } else if(t.notes){
+        row.appendChild(el('div','note',t.notes));
+      }
+      var meta=el('div','meta');
+      meta.textContent='עודכן '+fmtTs(t.updated_at)+(t.updated_by?' · '+t.updated_by:'')+(t.done_date?' · בוצע ב-'+new Date(t.done_date).toLocaleDateString('he-IL'):'');
+      row.appendChild(meta);
+      var ctrl=el('div','ctrl');
+      var sel=el('select');
+      STATUSES.forEach(function(s){var o=el('option',null,s);o.value=s;if(s===t.status)o.selected=true;sel.appendChild(o)});
+      sel.addEventListener('change',function(){
+        api({action:'task_update',id:t.id,fields:{status:sel.value}}).then(function(){toast('סטטוס עודכן: '+t.title);load()}).catch(errT);
+      });
+      ctrl.appendChild(sel);
+      var pill=el('span','pill s-'+t.status,t.status);
+      ctrl.appendChild(pill);
+      var noteBtn=el('button',null,t.notes?'עריכת הערה':'+ הערה');
+      noteBtn.addEventListener('click',function(){editingNotes[t.id]=t.notes||'';render()});
+      ctrl.appendChild(noteBtn);
+      if(i>0){
+        var up=el('button',null,'▲');
+        up.addEventListener('click',function(){swap(tasks,i,i-1)});
+        ctrl.appendChild(up);
+      }
+      if(i<tasks.length-1){
+        var down=el('button',null,'▼');
+        down.addEventListener('click',function(){swap(tasks,i,i+1)});
+        ctrl.appendChild(down);
+      }
+      var del=el('button','danger','מחיקה');
+      del.addEventListener('click',function(){
+        if(confirm('למחוק את "'+t.title+'"?')){
+          api({action:'task_delete',id:t.id}).then(function(){toast('נמחק');load()}).catch(errT);
+        }
+      });
+      ctrl.appendChild(del);
+      row.appendChild(ctrl);
+      list.appendChild(row);
+    });
+    sec.appendChild(list);
+    if(addingCat===cat){
+      var card=el('div','card');
+      var inp=el('input');inp.type='text';inp.placeholder='טקסט המשימה החדשה...';inp.style.width='100%';
+      var acts=el('div','ctrl');
+      var ok=el('button','primary','הוספה');
+      ok.addEventListener('click',function(){
+        var v=inp.value.trim();if(!v)return;
+        api({action:'task_create',title:v,category:cat,sort_order:900}).then(function(){addingCat=null;toast('המשימה נוספה');load()}).catch(errT);
+      });
+      inp.addEventListener('keydown',function(e){if(e.key==='Enter')ok.click()});
+      var no=el('button',null,'ביטול');
+      no.addEventListener('click',function(){addingCat=null;render()});
+      acts.appendChild(ok);acts.appendChild(no);
+      card.appendChild(inp);card.appendChild(acts);
+      card.style.marginTop='.5rem';
+      sec.appendChild(card);
+      setTimeout(function(){inp.focus()},0);
+    } else {
+      var add=el('button','addrow','+ הוסף משימה ל'+cat);
+      add.addEventListener('click',function(){addingCat=cat;render()});
+      sec.appendChild(add);
+    }
+    m.appendChild(sec);
+  });
+}
+
+function swap(tasks,i,j){
+  var a=tasks[i],b=tasks[j];
+  Promise.all([
+    api({action:'task_update',id:a.id,fields:{sort_order:b.sort_order}}),
+    api({action:'task_update',id:b.id,fields:{sort_order:a.sort_order}})
+  ]).then(load).catch(errT);
+}
+
+function journalForm(entry){
+  var card=el('div','card');
+  var date=el('input');date.type='date';date.value=entry?entry.entry_date:new Date().toISOString().slice(0,10);
+  card.appendChild(el('h4',null,'תאריך'));card.appendChild(date);
+  var fields=[['did_today','מה עשינו היום'],['what_changed','מה השתנה'],['conclusions','מסקנות'],['open_items','פתוח להמשך']];
+  var tas={};
+  fields.forEach(function(f){
+    card.appendChild(el('h4',null,f[1]));
+    var ta=el('textarea');ta.value=entry?entry[f[0]]:'';tas[f[0]]=ta;
+    card.appendChild(ta);
+  });
+  var acts=el('div','ctrl');
+  var ok=el('button','primary','שמירה');
+  ok.addEventListener('click',function(){
+    var p={action:'journal_upsert',entry_date:date.value};
+    if(entry)p.id=entry.id;
+    fields.forEach(function(f){p[f[0]]=tas[f[0]].value});
+    api(p).then(function(){editingJournal=null;addingJournal=false;toast('היומן נשמר');load()}).catch(errT);
+  });
+  var no=el('button',null,'ביטול');
+  no.addEventListener('click',function(){editingJournal=null;addingJournal=false;render()});
+  acts.appendChild(ok);acts.appendChild(no);
+  card.appendChild(acts);
+  return card;
+}
+
+function renderJournal(m){
+  if(addingJournal){m.appendChild(journalForm(null))}
+  else{
+    var add=el('button','addrow','+ רשומה יומית חדשה');
+    add.addEventListener('click',function(){addingJournal=true;render()});
+    m.appendChild(add);
+  }
+  var card=el('div','card');
+  if(!DATA.journal.length)card.appendChild(el('p',null,'אין עדיין רשומות.'));
+  DATA.journal.forEach(function(j){
+    if(editingJournal===j.id){card.appendChild(journalForm(j));return}
+    var d=el('div','jr');
+    var h=el('h3',null,new Date(j.entry_date).toLocaleDateString('he-IL')+(j.author?' · '+j.author:''));
+    d.appendChild(h);
+    [['did_today','מה עשינו היום'],['what_changed','מה השתנה'],['conclusions','מסקנות'],['open_items','פתוח להמשך']].forEach(function(f){
+      if(j[f[0]]){d.appendChild(el('h4',null,f[1]));d.appendChild(el('p',null,j[f[0]]))}
+    });
+    var acts=el('div','ctrl');
+    var ed=el('button',null,'עריכה');
+    ed.addEventListener('click',function(){editingJournal=j.id;render()});
+    acts.appendChild(ed);
+    var del=el('button','danger','מחיקה');
+    del.addEventListener('click',function(){
+      if(confirm('למחוק את רשומת '+new Date(j.entry_date).toLocaleDateString('he-IL')+'?')){
+        api({action:'journal_delete',id:j.id}).then(function(){toast('נמחק');load()}).catch(errT);
+      }
+    });
+    acts.appendChild(del);
+    d.appendChild(acts);
+    card.appendChild(d);
+  });
+  m.appendChild(card);
+}
+
+function renderHistory(m){
+  var card=el('div','list');
+  if(!DATA.events.length)card.appendChild(el('div','ev','אין עדיין אירועים.'));
+  DATA.events.forEach(function(e){
+    var d=el('div','ev');
+    var line=el('div');
+    line.appendChild(el('span','pill s-'+e.new_status,e.new_status));
+    line.appendChild(document.createTextNode(' '+e.task_title+(e.old_status?' (היה: '+e.old_status+')':' (נוצר)')));
+    d.appendChild(line);
+    d.appendChild(el('div','when',fmtTs(e.changed_at)+(e.changed_by?' · '+e.changed_by:'')));
+    card.appendChild(d);
+  });
+  m.appendChild(card);
+}
+
+function errT(e){toast(e.message==='auth'?'הסיסמה כבר לא תקפה, רעננו את הדף':'שגיאה, נסו שוב')}
+
+try{
+  var k=localStorage.getItem('gd-key'),w=localStorage.getItem('gd-who');
+  if(k){$('pw').value=k;if(w)$('who').value=w;$('enter').click()}
+}catch(e){}
+
+setInterval(function(){if(KEY&&DATA)load()},30000);
+</script>
+</body>
+</html>
